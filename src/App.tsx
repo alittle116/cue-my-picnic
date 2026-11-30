@@ -17,7 +17,6 @@ export function App() {
   const select = (song: Song) => {
     setHistory(pushHistory(song.id));
     setCurrent(song);
-    setView('open');
   };
   const recent = history.map(id => byId.get(id)).filter((s): s is Song => !!s);
 
@@ -30,7 +29,7 @@ export function App() {
           library={library}
           recent={recent}
           onPick={select}
-          onBack={() => setView('open')}
+          onBack={() => { setCurrent(null); setView('open'); }}
           onClearHistory={() => { clearHistory(); setHistory([]); }}
         />
       ) : (
@@ -55,7 +54,7 @@ export function App() {
           )}
         </main>
       )}
-      {current && view === 'open' && (
+      {current && (
         <FollowUpPanel
           key={current.id}
           current={current}
