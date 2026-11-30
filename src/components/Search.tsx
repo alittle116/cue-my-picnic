@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { formatCamelot } from '../lib/camelot.ts';
 import type { Song } from '../lib/library.ts';
 import { search } from '../lib/score.ts';
 
@@ -28,7 +29,7 @@ export function Search({
           ref={ref}
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="Song or artist"
+          placeholder="Pick a song"
           enterKeyHint="search"
           autoCapitalize="off"
           autoCorrect="off"
@@ -37,14 +38,24 @@ export function Search({
         <button className="text-btn" onClick={onBack}>Cancel</button>
       </div>
       {!q.trim() && recent.length > 0 && (
-        <div className="list-head"><span>Recently selected</span><button className="text-btn" onClick={onClearHistory}>Clear history</button></div>
+        <div className="list-head"><span>Recently selected</span><button className="key" onClick={onClearHistory}>Clear history</button></div>
       )}
       <ul className="tracks">
         {list.map(s => (
           <li key={s.id}>
             <button className="track" onClick={() => onPick(s)}>
-              <span className="row-title">{s.title}</span>
-              <span className="row-artist">{s.artist}</span>
+              <span className="track-main">
+                <span className="row-title">{s.title}</span>
+                <span className="row-artist">{s.artist}</span>
+                <span className="track-genre">
+                  {s.genres[0]}
+                  {s.genres.length > 1 ? ` +${s.genres.length - 1}` : ''}
+                </span>
+              </span>
+              <span className="row-side">
+                <b>{s.bpm ? Math.round(s.bpm) : '\u2013'}</b>
+                <span>{s.camelot ? formatCamelot(s.camelot) : ''}</span>
+              </span>
             </button>
           </li>
         ))}
