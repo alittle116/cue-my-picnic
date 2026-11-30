@@ -147,3 +147,26 @@ h1 { font: 500 28px/34px var(--serif); margin: 0; }
 .track-genre { color: var(--text-2); font: 400 12px/16px var(--sans); margin-top: 4px; }
 .track .row-side { color: var(--text); }
 .track .row-side span { color: var(--text-2); }
+
+/* ---- Pass 4 ---- */
+html { background: var(--bg-base); }
+body:has(.search) { background: var(--bg-surface); }
+.screen { min-height: 100vh; min-height: 100dvh; }
+
+/* Open screen button text */
+.key.big { font: 500 22px/28px var(--sans); text-transform: none; letter-spacing: 0; }
+
+/* Keep content clear of the status bar / notch */
+.search { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); }
+.panel { inset: max(40px, calc(env(safe-area-inset-top, 0px) + 16px)) 0 0 0; }
+
+/* Search list type, vertically centered */
+.track { align-items: center; }
+.track .row-title { font: 600 16px/22px var(--sans); }
+.track .row-artist { font: 400 13px/18px var(--sans); }
+.track-genre { font: 400 13px/18px var(--sans); margin-top: 0; }
+.track .row-side b { font: 500 14px/20px var(--sans); }
+.track .row-side span { font: 500 12px/16px var(--sans); }
+
+/* Selected genre key: no stroke, just the lit LED */
+.key.pressed { background: #fff; box-shadow: inset 0 -2px 0 #c9ccd2; }
