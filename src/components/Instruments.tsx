@@ -3,28 +3,50 @@ import { PITCH_RANGE } from '../lib/config.ts';
 
 // BPM dial: 25 LEDs on a 270 degree arc, 60 to 180 BPM in steps of 5.
 // Chartreuse marks the song, blue marks the plus or minus 8 percent pitch range.
-export function BpmDial({ bpm }: { bpm: number }) {
+export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) {
   const lo = bpm * (1 - PITCH_RANGE);
   const hi = bpm * (1 + PITCH_RANGE);
+  // Mini: 48px disc for the condensed header, same LED logic on a smaller ring.
+  const c = mini ? 24 : 48;
+  const r = mini ? 20 : 40;
+  const size = mini ? 48 : 96;
   return (
-    <div className="dial" aria-label={`${Math.round(bpm)} BPM`}>
-      <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+    <div className={`dial${mini ? ' mini' : ''}`} aria-label={`${Math.round(bpm)} BPM`}>
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true">
         {Array.from({ length: 25 }, (_, i) => {
           const value = 60 + i * 5;
           const a = ((-225 + (i / 24) * 270) * Math.PI) / 180;
-          const x = 48 + 40 * Math.cos(a);
-          const y = 48 + 40 * Math.sin(a);
+          const x = c + r * Math.cos(a);
+          const y = c + r * Math.sin(a);
           const cls = Math.abs(value - bpm) <= 2.5 ? 'led on' : value >= lo && value <= hi ? 'led pitch' : 'led';
-          return <circle key={i} cx={x} cy={y} r={cls === 'led' ? 1.8 : 2.4} className={cls} />;
+          const rad = mini ? (cls === 'led on' ? 2 : 1.3) : cls === 'led' ? 1.8 : 2.4;
+          return <circle key={i} cx={x} cy={y} r={rad} className={cls} />;
         })}
       </svg>
-      <div className="dial-read"><b>{Math.round(bpm)}</b><small>BPM</small></div>
+      <div className="dial-read"><b>{Math.round(bpm)}</b>{!mini && <small>BPM</small>}</div>
     </div>
   );
 }
 
 // Key wheel: 12 positions, B (major) outer ring, A (minor) inner ring, current key lit.
-export function KeyWheel({ camelot }: { camelot: Camelot }) {
+export function KeyWheel({ camelot, mini = false }: { camelot: Camelot; mini?: boolean }) {
+  if (mini) {
+    // One ring of 12: current key lit, neighbors blue.
+    return (
+      <div className="dial mini" aria-label={`Key ${formatCamelot(camelot)}`}>
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => {
+            const n = i + 1;
+            const a = ((n * 30 - 90) * Math.PI) / 180;
+            const d = Math.abs(camelot.n - n);
+            const cls = n === camelot.n ? 'led on' : d === 1 || d === 11 ? 'led pitch' : 'led';
+            return <circle key={n} cx={24 + 20 * Math.cos(a)} cy={24 + 20 * Math.sin(a)} r={n === camelot.n ? 2 : 1.3} className={cls} />;
+          })}
+        </svg>
+        <div className="dial-read"><b>{formatCamelot(camelot)}</b></div>
+      </div>
+    );
+  }
   return (
     <div className="dial" aria-label={`Key ${formatCamelot(camelot)}`}>
       <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
