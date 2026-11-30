@@ -216,3 +216,19 @@ body:has(.search) { background: var(--bg-surface); }
   .fade { animation: none; }
   .rows .row, .new-led { transition: none; }
 }
+
+/* ---- BPM pulse: tempo LED flashes each beat, four steps count the bar ---- */
+.beat { fill: var(--led); pointer-events: none; transform-box: fill-box; transform-origin: center; animation: beat var(--beat, 500ms) ease-out infinite; }
+@keyframes beat {
+  0% { opacity: 0.9; transform: scale(0.7); }
+  45% { opacity: 0; transform: scale(1.6); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+.steps { display: flex; gap: 6px; justify-content: center; align-items: center; height: 8px; margin-top: 4px; }
+.steps i { width: 5px; height: 5px; border-radius: 50%; background: #4a4d54; animation: step calc(var(--beat) * 4) steps(1, end) infinite; animation-delay: calc(var(--beat) * var(--k)); }
+.steps i:first-child { width: 6px; height: 6px; } /* the downbeat */
+@keyframes step { 0% { background: var(--led); } 25% { background: #4a4d54; } 100% { background: #4a4d54; } }
+@media (prefers-reduced-motion: reduce) {
+  .beat { animation: none; opacity: 0; }
+  .steps i { animation: none; }
+}
