@@ -1,0 +1,10 @@
+{
+  "name": "cue-my-picnic",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Live follow-up song picker for vinyl DJ sets, read from the SSP - Library sheet.",
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\""
+  }
+}
