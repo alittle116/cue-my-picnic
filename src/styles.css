@@ -170,3 +170,29 @@ body:has(.search) { background: var(--bg-surface); }
 
 /* Selected genre key: no stroke, just the lit LED */
 .key.pressed { background: #fff; box-shadow: inset 0 -2px 0 #c9ccd2; }
+
+/* ---- Condensed header ---- */
+.panel-top { touch-action: none; user-select: none; flex: none; }
+.panel-head { touch-action: none; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.rows { flex: none; overflow: visible; }
+
+/* Collapse and reveal with the grid rows trick so heights animate without fixed values. */
+.head-full, .head-mini { display: grid; transition: grid-template-rows 180ms ease, opacity 150ms ease; }
+.head-full { grid-template-rows: 1fr; opacity: 1; }
+.head-full-inner, .head-mini-inner { overflow: hidden; min-height: 0; }
+.head-mini { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+.is-condensed .head-full { grid-template-rows: 0fr; opacity: 0; }
+.is-condensed .head-mini { grid-template-rows: 1fr; opacity: 1; pointer-events: auto; }
+
+.mini-row { display: flex; align-items: center; gap: 12px; padding: 24px 20px 8px; border-bottom: 1px solid #c9ccd2; }
+.mini-song { flex: 1; min-width: 0; }
+.mini-song h2 { font: 500 20px/26px var(--serif); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-song p { margin: 0; font: 400 14px/20px var(--sans); color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dial.mini { width: 48px; height: 48px; flex: none; }
+.dial.mini svg { width: 48px; height: 48px; }
+.dial.mini .dial-read b { font: 500 15px/18px var(--sans); }
+
+@media (prefers-reduced-motion: reduce) {
+  .head-full, .head-mini { transition: none; }
+}

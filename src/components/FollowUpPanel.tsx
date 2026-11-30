@@ -44,7 +44,9 @@ export function FollowUpPanel({
 }) {
   const [genre, setGenre] = useState<string | null>(null);
   const [drag, setDrag] = useState(0);
+  const [condensed, setCondensed] = useState(false);
   const startY = useRef<number | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
 
   const all = useMemo(() => followUps(current, library, 200), [current, library]);
   const genres = useMemo(() => {
@@ -59,6 +61,18 @@ export function FollowUpPanel({
   }, [all, genres]);
   const shown = (genre ? all.filter(s => s.song.genres.includes(genre)) : all).slice(0, 30);
 
+  // Condense the header once the list has scrolled past the genre keys.
+  // Two thresholds (hysteresis) so the layout change can't flip it back and forth.
+  const onScroll = () => {
+    const top = scroller.current?.scrollTop ?? 0;
+    setCondensed(prev => (prev ? top > 8 : top > 80));
+  };
+  const pickGenre = (g: string | null) => {
+    setGenre(g);
+    scroller.current?.scrollTo({ top: 0 });
+    setCondensed(false);
+  };
+
   // Swipe down on the header to close. There is no close button by design.
   const down = (e: React.PointerEvent) => { startY.current = e.clientY; (e.target as Element).setPointerCapture?.(e.pointerId); };
   const move = (e: React.PointerEvent) => { if (startY.current !== null) setDrag(Math.max(0, e.clientY - startY.current)); };
@@ -69,26 +83,46 @@ export function FollowUpPanel({
   };
 
   return (
-    <section className="panel" style={{ transform: `translateY(${drag}px)`, transition: startY.current === null ? undefined : 'none' }}>
-      <header className="panel-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <div className="instruments">
-          {current.bpm && <BpmDial bpm={current.bpm} />}
-          {current.camelot && <KeyWheel camelot={current.camelot} />}
+    <section className={`panel${condensed ? ' is-condensed' : ''}`} style={{ transform: `translateY(${drag}px)`, transition: startY.current === null ? undefined : 'none' }}>
+      <header className="panel-top" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <div className="head-full" aria-hidden={condensed}>
+          <div className="head-full-inner">
+            <div className="panel-head">
+              <div className="instruments">
+                {current.bpm && <BpmDial bpm={current.bpm} />}
+                {current.camelot && <KeyWheel camelot={current.camelot} />}
+              </div>
+              <h2>{current.title}</h2>
+              <p>{current.artist}</p>
+              <p className="genres">{current.genres.join(', ')}</p>
+            </div>
+          </div>
         </div>
-        <h2>{current.title}</h2>
-        <p>{current.artist}</p>
-        <p className="genres">{current.genres.join(', ')}</p>
+        <div className="head-mini" aria-hidden={!condensed}>
+          <div className="head-mini-inner">
+            <div className="mini-row">
+              <div className="mini-song">
+                <h2>{current.title}</h2>
+                <p>{current.artist}</p>
+              </div>
+              {current.bpm && <BpmDial bpm={current.bpm} mini />}
+              {current.camelot && <KeyWheel camelot={current.camelot} mini />}
+            </div>
+          </div>
+        </div>
       </header>
-      <div className="keys" role="tablist" aria-label="Genre">
-        <button className={`key${genre === null ? ' pressed' : ''}`} onClick={() => setGenre(null)}>Top picks</button>
-        {genres.map(g => (
-          <button key={g} className={`key${genre === g ? ' pressed' : ''}`} onClick={() => setGenre(genre === g ? null : g)}>{g} <i>{counts.get(g)}</i></button>
-        ))}
+      <div className="scroll" ref={scroller} onScroll={onScroll}>
+        <div className="keys" role="tablist" aria-label="Genre">
+          <button className={`key${genre === null ? ' pressed' : ''}`} onClick={() => pickGenre(null)}>Top picks</button>
+          {genres.map(g => (
+            <button key={g} className={`key${genre === g ? ' pressed' : ''}`} onClick={() => pickGenre(genre === g ? null : g)}>{g} <i>{counts.get(g)}</i></button>
+          ))}
+        </div>
+        <ul className="rows">
+          {shown.map(s => <Row key={s.song.id} s={s} onPick={song => { setGenre(null); onPick(song); }} />)}
+          {shown.length === 0 && <li className="empty">No follow-ups with a BPM and key.</li>}
+        </ul>
       </div>
-      <ul className="rows">
-        {shown.map(s => <Row key={s.song.id} s={s} onPick={song => { setGenre(null); onPick(song); }} />)}
-        {shown.length === 0 && <li className="empty">No follow-ups with a BPM and key.</li>}
-      </ul>
     </section>
   );
 }
