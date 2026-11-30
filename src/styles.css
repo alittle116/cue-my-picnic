@@ -1,4 +1,5 @@
 :root {
+  --swap-ms: 280ms; /* song info and card crossfades; keep in step with GLIDE_MS in useGlide.ts */
   --bg-base: #141414;
   --bg-surface: #1d1e21;
   --border: #3a3d42;
@@ -206,10 +207,12 @@ body:has(.search) { background: var(--bg-surface); }
 .new-led.on { background: var(--blue); }
 
 /* ---- Panel stays put when the song changes; contents fade and rows settle in ---- */
-.fade { animation: fade-in 160ms ease both; }
+.fade { animation: fade-in var(--swap-ms) ease both; }
 @keyframes fade-in { from { opacity: 0; } }
-.rows .row { animation: row-in 200ms ease both; animation-delay: calc(min(var(--i, 0), 8) * 20ms); }
-@keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
+/* Cards stay where they are. Their grey crossfades and their text fades in. */
+.rows .row { transition: background-color var(--swap-ms) ease; }
+.new-led { transition: background-color var(--swap-ms) ease; }
 @media (prefers-reduced-motion: reduce) {
-  .fade, .rows .row { animation: none; }
+  .fade { animation: none; }
+  .rows .row, .new-led { transition: none; }
 }
