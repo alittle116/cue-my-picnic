@@ -217,18 +217,21 @@ body:has(.search) { background: var(--bg-surface); }
   .rows .row, .new-led { transition: none; }
 }
 
-/* ---- BPM pulse: tempo LED flashes each beat, four steps count the bar ---- */
-.beat { fill: var(--led); pointer-events: none; transform-box: fill-box; transform-origin: center; animation: beat var(--beat, 500ms) ease-out infinite; }
-@keyframes beat {
-  0% { opacity: 0.9; transform: scale(0.7); }
-  45% { opacity: 0; transform: scale(1.6); }
-  100% { opacity: 0; transform: scale(1.6); }
-}
-.steps { display: flex; gap: 6px; justify-content: center; align-items: center; height: 8px; margin-top: 4px; }
-.steps i { width: 5px; height: 5px; border-radius: 50%; background: #4a4d54; animation: step calc(var(--beat) * 4) steps(1, end) infinite; animation-delay: calc(var(--beat) * var(--k)); }
-.steps i:first-child { width: 6px; height: 6px; } /* the downbeat */
-@keyframes step { 0% { background: var(--led); } 25% { background: #4a4d54; } 100% { background: #4a4d54; } }
+/* ---- BPM steps: four LED level bars, one per beat. Each bar lights fully on its beat, then falls like an EQ meter. ---- */
+.steps { display: flex; gap: 4px; justify-content: center; align-items: flex-end; height: 11px; margin-top: 4px; }
+.bar { display: flex; flex-direction: column-reverse; gap: 1px; }
+.bar i { width: 4px; height: 2px; background: #3a3d42; animation-duration: calc(var(--beat) * 4); animation-timing-function: steps(1, end); animation-iteration-count: infinite; animation-delay: calc(var(--beat) * var(--k)); }
+.bar .s0 { animation-name: lvl0; }
+.bar .s1 { animation-name: lvl1; }
+.bar .s2 { animation-name: lvl2; }
+.bar .s3 { animation-name: lvl3; }
+/* lit for the first part of the beat (a beat is 25% of the cycle); higher segments drop out first */
+@keyframes lvl0 { 0% { background: var(--led); } 25% { background: #3a3d42; } 100% { background: #3a3d42; } }
+@keyframes lvl1 { 0% { background: var(--led); } 19% { background: #3a3d42; } 100% { background: #3a3d42; } }
+@keyframes lvl2 { 0% { background: var(--led); } 13% { background: #3a3d42; } 100% { background: #3a3d42; } }
+@keyframes lvl3 { 0% { background: var(--led); } 7% { background: #3a3d42; } 100% { background: #3a3d42; } }
+/* No animation while the header is collapsed, and none with Reduce Motion. */
+.is-condensed .bar i { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .beat { animation: none; opacity: 0; }
-  .steps i { animation: none; }
+  .bar i { animation: none; }
 }
