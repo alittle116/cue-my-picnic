@@ -56,7 +56,6 @@ export function App() {
       )}
       {current && (
         <FollowUpPanel
-          key={current.id}
           current={current}
           library={library}
           onPick={select}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatCamelot } from '../lib/camelot.ts';
 import { matchColor, signed } from '../lib/format.ts';
 import type { Song } from '../lib/library.ts';
@@ -8,11 +8,11 @@ import { ScoreRing } from './ScoreRing.tsx';
 
 const KEY_LABEL = { same: 'Same key', adjacent: 'Adjacent', relative: 'A↔B', plus2: '+2', far: 'Distant' } as const;
 
-function Row({ s, onPick }: { s: Scored; onPick: (song: Song) => void }) {
+function Row({ s, i, onPick }: { s: Scored; i: number; onPick: (song: Song) => void }) {
   const extra = s.song.genres.length - 1;
   return (
     <li>
-      <button className="row" style={{ background: matchColor(s.score) }} onClick={() => onPick(s.song)}>
+      <button className="row" style={{ background: matchColor(s.score), '--i': i } as React.CSSProperties} onClick={() => onPick(s.song)}>
         <i className={`new-led${s.song.isNew ? ' on' : ''}`} role="img" aria-label={s.song.isNew ? 'In the New tab' : 'Not in the New tab'} />
         <ScoreRing score={s.score} />
         <span className="row-main">
@@ -60,6 +60,12 @@ export function FollowUpPanel({
     for (const g of genres) m.set(g, all.slice(0, 60).filter(s => s.song.genres.includes(g)).length);
     return m;
   }, [all, genres]);
+  // The panel stays mounted when you pick a follow-up, so reset the view for the new song.
+  useEffect(() => {
+    setGenre(null);
+    setCondensed(false);
+    scroller.current?.scrollTo({ top: 0 });
+  }, [current.id]);
   const shown = (genre ? all.filter(s => s.song.genres.includes(genre)) : all).slice(0, 30);
 
   // Condense the header once the list has scrolled past the genre keys.
@@ -93,16 +99,18 @@ export function FollowUpPanel({
                 {current.bpm && <BpmDial bpm={current.bpm} />}
                 {current.camelot && <KeyWheel camelot={current.camelot} />}
               </div>
-              <h2>{current.title}</h2>
-              <p>{current.artist}</p>
-              {current.genres.length > 0 && <p className="genres">{current.genres.join(', ')}</p>}
+              <div className="fade" key={current.id}>
+                <h2>{current.title}</h2>
+                <p>{current.artist}</p>
+                {current.genres.length > 0 && <p className="genres">{current.genres.join(', ')}</p>}
+              </div>
             </div>
           </div>
         </div>
         <div className="head-mini" aria-hidden={!condensed}>
           <div className="head-mini-inner">
             <div className="mini-row">
-              <div className="mini-song">
+              <div className="mini-song fade" key={current.id}>
                 <h2>{current.title}</h2>
                 <p>{current.artist}</p>
               </div>
@@ -119,8 +127,8 @@ export function FollowUpPanel({
             <button key={g} className={`key${genre === g ? ' pressed' : ''}`} onClick={() => pickGenre(genre === g ? null : g)}>{g} <i>{counts.get(g)}</i></button>
           ))}
         </div>
-        <ul className="rows">
-          {shown.map(s => <Row key={s.song.id} s={s} onPick={song => { setGenre(null); onPick(song); }} />)}
+        <ul className="rows" key={current.id}>
+          {shown.map((s, i) => <Row key={s.song.id} s={s} i={i} onPick={song => { setGenre(null); onPick(song); }} />)}
           {shown.length === 0 && <li className="empty">No follow-ups with a BPM and key.</li>}
         </ul>
       </div>
