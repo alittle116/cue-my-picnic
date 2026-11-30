@@ -18,11 +18,14 @@ function Row({ s, onPick }: { s: Scored; onPick: (song: Song) => void }) {
           <span className="row-title">{s.song.title}</span>
           <span className="row-artist">{s.song.artist}</span>
           <span className="row-meta">
-            {Math.round(s.song.bpm ?? 0)} BPM &middot; {formatCamelot(s.song.camelot!)} &middot; {s.song.genres[0]}
+            {s.song.genres[0]}
             {extra > 0 ? ` +${extra}` : ''}
           </span>
         </span>
-        <span className="row-rel" title={KEY_LABEL[s.keyRelation]}>{signed(s.bpmDelta)}%</span>
+        <span className="row-side" title={`${KEY_LABEL[s.keyRelation]}, ${signed(s.bpmDelta)}%`}>
+          <b>{Math.round(s.song.bpm ?? 0)}</b>
+          <span>{formatCamelot(s.song.camelot!)}</span>
+        </span>
       </button>
     </li>
   );
@@ -49,6 +52,11 @@ export function FollowUpPanel({
     for (const s of all.slice(0, 60)) for (const g of s.song.genres) counts.set(g, (counts.get(g) ?? 0) + 1);
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([g]) => g);
   }, [all]);
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const g of genres) m.set(g, all.slice(0, 60).filter(s => s.song.genres.includes(g)).length);
+    return m;
+  }, [all, genres]);
   const shown = (genre ? all.filter(s => s.song.genres.includes(genre)) : all).slice(0, 30);
 
   // Swipe down on the header to close. There is no close button by design.
@@ -69,11 +77,12 @@ export function FollowUpPanel({
         </div>
         <h2>{current.title}</h2>
         <p>{current.artist}</p>
+        <p className="genres">{current.genres.join(', ')}</p>
       </header>
       <div className="keys" role="tablist" aria-label="Genre">
-        <button className={`key${genre === null ? ' pressed' : ''}`} onClick={() => setGenre(null)}>All</button>
+        <button className={`key${genre === null ? ' pressed' : ''}`} onClick={() => setGenre(null)}>Top picks</button>
         {genres.map(g => (
-          <button key={g} className={`key${genre === g ? ' pressed' : ''}`} onClick={() => setGenre(genre === g ? null : g)}>{g}</button>
+          <button key={g} className={`key${genre === g ? ' pressed' : ''}`} onClick={() => setGenre(genre === g ? null : g)}>{g} <i>{counts.get(g)}</i></button>
         ))}
       </div>
       <ul className="rows">

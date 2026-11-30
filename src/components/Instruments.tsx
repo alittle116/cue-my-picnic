@@ -50,7 +50,7 @@ export function KeyWheel({ camelot }: { camelot: Camelot }) {
           });
         })}
       </svg>
-      <div className="dial-read"><b>{formatCamelot(camelot)}</b><small>Key</small></div>
+      <div className="dial-read"><b>{formatCamelot(camelot)}</b><small>{camelot.letter === 'A' ? 'Minor' : 'Major'}</small></div>
     </div>
   );
 }

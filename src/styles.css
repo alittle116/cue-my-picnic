@@ -85,3 +85,52 @@ h1 { font: 500 28px/34px var(--serif); margin: 0; }
 .ring .led { fill: rgba(20, 20, 20, 0.25); }
 .ring .led.on { fill: var(--led); stroke: var(--ink); stroke-width: 0.9; }
 .ring-score { position: absolute; inset: 0; display: grid; place-content: center; font: 500 15px/16px var(--sans); }
+
+/* ---- Pass 2: match Figma ---- */
+.open { justify-content: space-between; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); }
+.open-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding-bottom: 80px; text-align: center; }
+.key.big { height: 88px; padding: 0 20px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 20px; border-radius: var(--r-sm); }
+.key.big::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.sync { display: flex; justify-content: space-between; align-items: flex-end; margin: 0; color: var(--text); font-size: 14px; }
+.sync-text { display: flex; flex-direction: column; gap: 2px; }
+.sync-text small { display: flex; align-items: center; gap: 6px; color: var(--text-2); font: 500 11px/14px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--led); display: inline-block; }
+.dot.blink { animation: blink 0.8s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+.panel { overflow: hidden; }
+.panel::before { content: ''; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--ink-muted); opacity: 0.6; }
+.panel-head { padding: 28px 20px 8px; }
+.instruments { justify-content: space-between; margin-bottom: 20px; }
+.panel-head h2 { font-size: 28px; line-height: 34px; }
+.panel-head p { font-size: 16px; line-height: 22px; color: var(--ink); }
+.panel-head .genres { font-size: 14px; margin-top: 6px; color: var(--ink); }
+
+.dial { width: 150px; height: 150px; background: var(--ink); border-radius: 50%; color: #fff; }
+.dial svg { width: 150px; height: 150px; }
+.dial .led { fill: #4a4d54; }
+.dial .led.pitch { fill: var(--blue); }
+.dial .led.on { fill: var(--led); stroke: none; }
+.dial-read b { font: 500 34px/36px var(--sans); }
+.dial-read small { font: 500 11px/14px var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
+
+.keys { padding: 12px 20px 16px; }
+.key { font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; }
+.key::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); flex: none; }
+.key i { font-style: normal; opacity: 0.7; }
+.key.pressed { padding-left: 14px; }
+.key.pressed::before { position: static; margin: 0; width: 7px; height: 7px; background: var(--led); border: 1.5px solid var(--ink); box-sizing: content-box; left: auto; top: auto; }
+.key.big::before { position: static; margin: 0; }
+
+.rows { grid-template-columns: minmax(0, 1fr); }
+.rows li { min-width: 0; }
+.row { padding: 12px 16px 12px 12px; gap: 14px; min-height: 80px; }
+.row-title { font-size: 17px; line-height: 22px; }
+.ring { width: 60px; height: 60px; background: var(--ink); border-radius: 50%; }
+.ring svg { width: 60px; height: 60px; }
+.ring .led { fill: #3a3d42; }
+.ring .led.on { fill: var(--led); stroke: none; }
+.ring-score { color: #fff; font: 500 22px/24px var(--sans); }
+.row-side { display: flex; flex-direction: column; align-items: flex-end; text-align: right; min-width: 36px; }
+.row-side b { font: 500 16px/20px var(--sans); }
+.row-side span { font: 400 13px/18px var(--sans); }
