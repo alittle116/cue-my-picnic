@@ -13,12 +13,13 @@ function Row({ s, onPick }: { s: Scored; onPick: (song: Song) => void }) {
   return (
     <li>
       <button className="row" style={{ background: matchColor(s.score) }} onClick={() => onPick(s.song)}>
+        <i className={`new-led${s.song.isNew ? ' on' : ''}`} role="img" aria-label={s.song.isNew ? 'In the New tab' : 'Not in the New tab'} />
         <ScoreRing score={s.score} />
         <span className="row-main">
           <span className="row-title">{s.song.title}</span>
           <span className="row-artist">{s.song.artist}</span>
           <span className="row-meta">
-            {s.song.genres[0]}
+            {s.song.genres[0] ?? '\u00a0'}
             {extra > 0 ? ` +${extra}` : ''}
           </span>
         </span>
@@ -94,7 +95,7 @@ export function FollowUpPanel({
               </div>
               <h2>{current.title}</h2>
               <p>{current.artist}</p>
-              <p className="genres">{current.genres.join(', ')}</p>
+              {current.genres.length > 0 && <p className="genres">{current.genres.join(', ')}</p>}
             </div>
           </div>
         </div>

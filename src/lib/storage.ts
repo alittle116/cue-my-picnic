@@ -1,7 +1,7 @@
 import type { RawTab } from './library.ts';
 
-const TABS_KEY = 'cmp.tabs.v1';
-const SYNC_KEY = 'cmp.lastSync.v1';
+const TABS_KEY = 'cmp.tabs.v2';
+const SYNC_KEY = 'cmp.lastSync.v2';
 const HISTORY_KEY = 'cmp.history.v1';
 const HISTORY_MAX = 20;
 

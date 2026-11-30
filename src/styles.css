@@ -196,3 +196,11 @@ body:has(.search) { background: var(--bg-surface); }
 @media (prefers-reduced-motion: reduce) {
   .head-full, .head-mini { transition: none; }
 }
+
+/* ---- New LED: always there, off by default, cobalt when the song is in the New tab ---- */
+.row { position: relative; }
+.new-led {
+  position: absolute; left: 5px; top: 5px; width: 12px; height: 12px; border-radius: 50%;
+  background: #9a9ea8; box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.28);
+}
+.new-led.on { background: var(--blue); }

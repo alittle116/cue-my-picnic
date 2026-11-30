@@ -47,10 +47,12 @@ export function Search({
               <span className="track-main">
                 <span className="row-title">{s.title}</span>
                 <span className="row-artist">{s.artist}</span>
-                <span className="track-genre">
-                  {s.genres[0]}
-                  {s.genres.length > 1 ? ` +${s.genres.length - 1}` : ''}
-                </span>
+                {s.genres.length > 0 && (
+                  <span className="track-genre">
+                    {s.genres[0]}
+                    {s.genres.length > 1 ? ` +${s.genres.length - 1}` : ''}
+                  </span>
+                )}
               </span>
               <span className="row-side">
                 <b>{s.bpm ? Math.round(s.bpm) : '\u2013'}</b>
