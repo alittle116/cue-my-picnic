@@ -15,7 +15,7 @@ function Row({ s, i, onPick }: { s: Scored; i: number; onPick: (song: Song) => v
       <button className="row" style={{ background: matchColor(s.score), '--i': i } as React.CSSProperties} onClick={() => onPick(s.song)}>
         <i className={`new-led${s.song.isNew ? ' on' : ''}`} role="img" aria-label={s.song.isNew ? 'In the New tab' : 'Not in the New tab'} />
         <ScoreRing score={s.score} />
-        <span className="row-main">
+        <span className="row-main fade" key={`m${s.song.id}`}>
           <span className="row-title">{s.song.title}</span>
           <span className="row-artist">{s.song.artist}</span>
           <span className="row-meta">
@@ -23,7 +23,7 @@ function Row({ s, i, onPick }: { s: Scored; i: number; onPick: (song: Song) => v
             {extra > 0 ? ` +${extra}` : ''}
           </span>
         </span>
-        <span className="row-side" title={`${KEY_LABEL[s.keyRelation]}, ${signed(s.bpmDelta)}%`}>
+        <span className="row-side fade" key={`s${s.song.id}`} title={`${KEY_LABEL[s.keyRelation]}, ${signed(s.bpmDelta)}%`}>
           <b>{Math.round(s.song.bpm ?? 0)}</b>
           <span>{formatCamelot(s.song.camelot!)}</span>
         </span>
@@ -127,8 +127,8 @@ export function FollowUpPanel({
             <button key={g} className={`key${genre === g ? ' pressed' : ''}`} onClick={() => pickGenre(genre === g ? null : g)}>{g} <i>{counts.get(g)}</i></button>
           ))}
         </div>
-        <ul className="rows" key={current.id}>
-          {shown.map((s, i) => <Row key={s.song.id} s={s} i={i} onPick={song => { setGenre(null); onPick(song); }} />)}
+        <ul className="rows">
+          {shown.map((s, i) => <Row key={i} s={s} i={i} onPick={song => { setGenre(null); onPick(song); }} />)}
           {shown.length === 0 && <li className="empty">No follow-ups with a BPM and key.</li>}
         </ul>
       </div>

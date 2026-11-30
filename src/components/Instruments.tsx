@@ -5,7 +5,7 @@ import { useGlide, useKeyGlide } from '../useGlide.ts';
 // BPM dial: 25 LEDs on a 270 degree arc, 60 to 180 BPM in steps of 5.
 // Chartreuse marks the song, blue marks the plus or minus 8 percent pitch range.
 export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) {
-  const shown = useGlide(bpm); // the LEDs sweep to the new tempo; the number changes at once
+  const shown = useGlide(bpm); // the LEDs sweep and the number counts to the new tempo
   const lo = shown * (1 - PITCH_RANGE);
   const hi = shown * (1 + PITCH_RANGE);
   // Mini: 48px disc for the condensed header, same LED logic on a smaller ring.
@@ -25,7 +25,7 @@ export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) 
           return <circle key={i} cx={x} cy={y} r={rad} className={cls} />;
         })}
       </svg>
-      <div className="dial-read"><b>{Math.round(bpm)}</b>{!mini && <small>BPM</small>}</div>
+      <div className="dial-read"><b>{Math.round(shown)}</b>{!mini && <small>BPM</small>}</div>
     </div>
   );
 }
