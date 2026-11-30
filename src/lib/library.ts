@@ -62,17 +62,18 @@ export function buildLibrary(tabs: { genre: string; csv: string }[]): Song[] {
   return [...byId.values()];
 }
 
-export async function fetchLibrary(
+export interface RawTab { genre: string; csv: string }
+
+export async function fetchTabs(
   tabs: string[],
   url: (tab: string) => string,
   fetchFn: typeof fetch = fetch,
-): Promise<Song[]> {
-  const results = await Promise.all(
+): Promise<RawTab[]> {
+  return Promise.all(
     tabs.map(async genre => {
       const res = await fetchFn(url(genre));
       if (!res.ok) throw new Error(`Could not load tab "${genre}" (${res.status})`);
       return { genre, csv: await res.text() };
     }),
   );
-  return buildLibrary(results);
 }

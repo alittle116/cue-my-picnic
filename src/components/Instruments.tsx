@@ -1,0 +1,56 @@
+import { formatCamelot, type Camelot } from '../lib/camelot.ts';
+import { PITCH_RANGE } from '../lib/config.ts';
+
+// BPM dial: 25 LEDs on a 270 degree arc, 60 to 180 BPM in steps of 5.
+// Chartreuse marks the song, blue marks the plus or minus 8 percent pitch range.
+export function BpmDial({ bpm }: { bpm: number }) {
+  const lo = bpm * (1 - PITCH_RANGE);
+  const hi = bpm * (1 + PITCH_RANGE);
+  return (
+    <div className="dial" aria-label={`${Math.round(bpm)} BPM`}>
+      <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+        {Array.from({ length: 25 }, (_, i) => {
+          const value = 60 + i * 5;
+          const a = ((-225 + (i / 24) * 270) * Math.PI) / 180;
+          const x = 48 + 40 * Math.cos(a);
+          const y = 48 + 40 * Math.sin(a);
+          const cls = Math.abs(value - bpm) <= 2.5 ? 'led on' : value >= lo && value <= hi ? 'led pitch' : 'led';
+          return <circle key={i} cx={x} cy={y} r={cls === 'led' ? 1.8 : 2.4} className={cls} />;
+        })}
+      </svg>
+      <div className="dial-read"><b>{Math.round(bpm)}</b><small>BPM</small></div>
+    </div>
+  );
+}
+
+// Key wheel: 12 positions, B (major) outer ring, A (minor) inner ring, current key lit.
+export function KeyWheel({ camelot }: { camelot: Camelot }) {
+  return (
+    <div className="dial" aria-label={`Key ${formatCamelot(camelot)}`}>
+      <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => {
+          const n = i + 1;
+          const a = ((n * 30 - 90) * Math.PI) / 180;
+          return (['B', 'A'] as const).map(letter => {
+            const r = letter === 'B' ? 40 : 28;
+            const here = camelot.n === n && camelot.letter === letter;
+            const adj =
+              !here &&
+              ((camelot.n === n && camelot.letter !== letter) ||
+                (camelot.letter === letter && (Math.abs(camelot.n - n) === 1 || Math.abs(camelot.n - n) === 11)));
+            return (
+              <circle
+                key={`${n}${letter}`}
+                cx={48 + r * Math.cos(a)}
+                cy={48 + r * Math.sin(a)}
+                r={here ? 2.8 : 1.8}
+                className={here ? 'led on' : adj ? 'led pitch' : 'led'}
+              />
+            );
+          });
+        })}
+      </svg>
+      <div className="dial-read"><b>{formatCamelot(camelot)}</b><small>Key</small></div>
+    </div>
+  );
+}
