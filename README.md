@@ -13,6 +13,6 @@ Data layer and scoring are done and tested. The PWA screens are next.
 
 ## Notes
 
-- Each sheet tab is a genre. Add new tab names to `GENRE_TABS` in `config.ts`.
+- Each sheet tab is a genre. Add new tab names to `GENRE_TABS` in `config.ts`. The "New" tab is skipped for now.
 - BPM and Camelot code are read by content, not by header name.
 - Songs with no BPM or Camelot code are hidden from follow-ups.

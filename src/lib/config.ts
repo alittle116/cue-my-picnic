@@ -3,8 +3,8 @@ export const SHEET_ID = '1k-4JD0sG-YbSsfSjwB_AMp-2bknymfsU7IVy8a-2izU';
 
 // Tab names are genres. Google's CSV export needs each tab by name and cannot list tabs,
 // so they are listed here, in sheet order. Add a name here when a new tab is added.
+// The "New" tab is skipped on purpose for now (it is where new finds are earmarked).
 export const GENRE_TABS = [
-  'New',
   'Jazz Funk',
   'Disco',
   'New World Fusion',
