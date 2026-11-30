@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { parseCsv } from '../src/lib/csv.ts';
-import { GENRE_TABS } from '../src/lib/config.ts';
+import { GENRE_TABS, NEW_TAB } from '../src/lib/config.ts';
 import { buildLibrary } from '../src/lib/library.ts';
 import { followUps, search, tempoMatch } from '../src/lib/score.ts';
 import { keyRelation, parseCamelot } from '../src/lib/camelot.ts';
@@ -31,14 +31,27 @@ test('tempo: pitch range and half/double time', () => {
   assert.ok(dbl.tempo > 0.85);
 });
 
+test('New tab flags songs but is not a genre', () => {
+  const lib = buildLibrary([
+    { genre: 'New', csv: 'Song,Artist,BPM,Album,Time,Key,Camelot\nA,Art,100,,3:00,x,8A\nOnlyNew,Art,100,,3:00,x,8A\n' },
+    { genre: 'Soul', csv: 'Song,Artist,BPM,Album,Time,Key,Camelot\nA,Art,100,,3:00,x,8A\nPlain,Art,101,,3:00,x,8A\n' },
+  ]);
+  const get = (t: string) => lib.find(s => s.title === t)!;
+  assert.deepEqual([get('A').genres, get('A').isNew], [['Soul'], true]);
+  assert.deepEqual([get('OnlyNew').genres, get('OnlyNew').isNew], [[], true]);
+  assert.deepEqual([get('Plain').genres, get('Plain').isNew], [['Soul'], false]);
+  // songs only in the New tab still show up as follow-ups
+  assert.ok(followUps(get('Plain'), lib).some(r => r.song.title === 'OnlyNew'));
+});
+
 test('songs in several tabs merge, and missing data is hidden', () => {
   const lib = buildLibrary([
-    { genre: 'New', csv: 'Song,Artist,BPM,Album,Time,Key,Camelot\nA,Art,100,,3:00,x,8A\nNoKey,Art,100,,3:00,x,\n' },
+    { genre: 'Disco', csv: 'Song,Artist,BPM,Album,Time,Key,Camelot\nA,Art,100,,3:00,x,8A\nNoKey,Art,100,,3:00,x,\n' },
     { genre: 'Soul', csv: 'Song,Artist,BPM,Album,Time,Key,Camelot\na,Art,100,Alb,3:00,x,8A\nB,Other,101,,3:00,x,8A\n' },
   ]);
   assert.equal(lib.length, 3);
   const a = lib.find(s => s.title === 'A')!;
-  assert.deepEqual(a.genres, ['New', 'Soul']);
+  assert.deepEqual(a.genres, ['Disco', 'Soul']);
   assert.equal(a.album, 'Alb');
   const res = followUps(a, lib);
   assert.deepEqual(res.map(r => r.song.title), ['B']);
@@ -49,7 +62,7 @@ test('real library export loads', { skip: !existsSync(exportPath) }, () => {
   const text = readFileSync(exportPath, 'utf8');
   const parts = text.split(/^## Sheet name: (.*)$/m);
   const tabs = [];
-  for (let i = 1; i < parts.length; i += 2) if (GENRE_TABS.includes(parts[i])) tabs.push({ genre: parts[i], csv: parts[i + 1].trim() });
+  for (let i = 1; i < parts.length; i += 2) if (parts[i] === NEW_TAB || GENRE_TABS.includes(parts[i])) tabs.push({ genre: parts[i], csv: parts[i + 1].trim() });
   const lib = buildLibrary(tabs);
   const withData = lib.filter(s => s.bpm && s.camelot);
   console.log(`songs ${lib.length}, usable ${withData.length}, multi-genre ${lib.filter(s => s.genres.length > 1).length}`);

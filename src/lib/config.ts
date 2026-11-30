@@ -1,9 +1,12 @@
 // Where the library lives. The sheet must be shared as "anyone with the link can view".
 export const SHEET_ID = '1k-4JD0sG-YbSsfSjwB_AMp-2bknymfsU7IVy8a-2izU';
 
-// Tab names are genres. Google's CSV export needs each tab by name and cannot list tabs,
+// The "New" tab is where new finds are earmarked. It is not a genre: a song that appears there
+// is flagged as new (the LED on its card lights up) and keeps the genres from its other tabs.
+export const NEW_TAB = 'New';
+
+// Other tab names are genres. Google's CSV export needs each tab by name and cannot list tabs,
 // so they are listed here, in sheet order. Add a name here when a new tab is added.
-// The "New" tab is skipped on purpose for now (it is where new finds are earmarked).
 export const GENRE_TABS = [
   'Jazz Funk',
   'Disco',
