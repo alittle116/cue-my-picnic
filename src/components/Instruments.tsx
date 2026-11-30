@@ -1,11 +1,13 @@
 import { formatCamelot, type Camelot } from '../lib/camelot.ts';
 import { PITCH_RANGE } from '../lib/config.ts';
+import { useGlide, useKeyGlide } from '../useGlide.ts';
 
 // BPM dial: 25 LEDs on a 270 degree arc, 60 to 180 BPM in steps of 5.
 // Chartreuse marks the song, blue marks the plus or minus 8 percent pitch range.
 export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) {
-  const lo = bpm * (1 - PITCH_RANGE);
-  const hi = bpm * (1 + PITCH_RANGE);
+  const shown = useGlide(bpm); // the LEDs sweep to the new tempo; the number changes at once
+  const lo = shown * (1 - PITCH_RANGE);
+  const hi = shown * (1 + PITCH_RANGE);
   // Mini: 48px disc for the condensed header, same LED logic on a smaller ring.
   const c = mini ? 24 : 48;
   const r = mini ? 20 : 40;
@@ -18,7 +20,7 @@ export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) 
           const a = ((-225 + (i / 24) * 270) * Math.PI) / 180;
           const x = c + r * Math.cos(a);
           const y = c + r * Math.sin(a);
-          const cls = Math.abs(value - bpm) <= 2.5 ? 'led on' : value >= lo && value <= hi ? 'led pitch' : 'led';
+          const cls = Math.abs(value - shown) <= 2.5 ? 'led on' : value >= lo && value <= hi ? 'led pitch' : 'led';
           const rad = mini ? (cls === 'led on' ? 2 : 1.3) : cls === 'led' ? 1.8 : 2.4;
           return <circle key={i} cx={x} cy={y} r={rad} className={cls} />;
         })}
@@ -30,6 +32,7 @@ export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) 
 
 // Key wheel: 12 positions, B (major) outer ring, A (minor) inner ring, current key lit.
 export function KeyWheel({ camelot, mini = false }: { camelot: Camelot; mini?: boolean }) {
+  const lit = useKeyGlide(camelot); // the lit key moves around the wheel; the label changes at once
   if (mini) {
     // One ring of 12: current key lit, neighbors blue.
     return (
@@ -38,9 +41,9 @@ export function KeyWheel({ camelot, mini = false }: { camelot: Camelot; mini?: b
           {Array.from({ length: 12 }, (_, i) => {
             const n = i + 1;
             const a = ((n * 30 - 90) * Math.PI) / 180;
-            const d = Math.abs(camelot.n - n);
-            const cls = n === camelot.n ? 'led on' : d === 1 || d === 11 ? 'led pitch' : 'led';
-            return <circle key={n} cx={24 + 20 * Math.cos(a)} cy={24 + 20 * Math.sin(a)} r={n === camelot.n ? 2 : 1.3} className={cls} />;
+            const d = Math.abs(lit.n - n);
+            const cls = n === lit.n ? 'led on' : d === 1 || d === 11 ? 'led pitch' : 'led';
+            return <circle key={n} cx={24 + 20 * Math.cos(a)} cy={24 + 20 * Math.sin(a)} r={n === lit.n ? 2 : 1.3} className={cls} />;
           })}
         </svg>
         <div className="dial-read"><b>{formatCamelot(camelot)}</b></div>
@@ -55,11 +58,11 @@ export function KeyWheel({ camelot, mini = false }: { camelot: Camelot; mini?: b
           const a = ((n * 30 - 90) * Math.PI) / 180;
           return (['B', 'A'] as const).map(letter => {
             const r = letter === 'B' ? 40 : 28;
-            const here = camelot.n === n && camelot.letter === letter;
+            const here = lit.n === n && lit.letter === letter;
             const adj =
               !here &&
-              ((camelot.n === n && camelot.letter !== letter) ||
-                (camelot.letter === letter && (Math.abs(camelot.n - n) === 1 || Math.abs(camelot.n - n) === 11)));
+              ((lit.n === n && lit.letter !== letter) ||
+                (lit.letter === letter && (Math.abs(lit.n - n) === 1 || Math.abs(lit.n - n) === 11)));
             return (
               <circle
                 key={`${n}${letter}`}
