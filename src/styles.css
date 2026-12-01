@@ -226,3 +226,25 @@ body:has(.search) { background: var(--bg-surface); }
 @media (prefers-reduced-motion: reduce) {
   .steps i { animation: none; }
 }
+
+/* ---- Launch screen ---- */
+.launch {
+  position: fixed; inset: 0; z-index: 100; background: var(--bg-base);
+  display: flex; align-items: center; justify-content: center; padding-bottom: 34px;
+  transition: opacity 300ms ease;
+}
+.launch.leaving { opacity: 0; pointer-events: none; }
+.launch-key {
+  position: relative; width: 250px; height: 150px; box-sizing: border-box; background: #fff; border-radius: 8px;
+  box-shadow: inset 0 -8px 0 #a9adb5; display: flex; align-items: center; justify-content: center; padding-bottom: 8px;
+}
+.launch-key h1 { margin: 0; text-align: center; color: var(--ink); font: 500 36px/42px var(--serif); }
+.launch-key h1 span { display: block; }
+.launch-led { position: absolute; left: 19px; top: 19px; width: 14px; height: 14px; border-radius: 50%; background: var(--led); border: 2px solid var(--ink); box-sizing: border-box; }
+.launch-line {
+  position: absolute; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center;
+  color: #a9adb5; font: 500 10px/12px var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch { transition: none; }
+}

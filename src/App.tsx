@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FollowUpPanel } from './components/FollowUpPanel.tsx';
+import { Launch } from './components/Launch.tsx';
 import { Search } from './components/Search.tsx';
 import { formatSynced } from './lib/format.ts';
 import type { Song } from './lib/library.ts';
@@ -14,6 +15,17 @@ export function App() {
   const [current, setCurrent] = useState<Song | null>(null);
   const [history, setHistory] = useState<string[]>(() => loadHistory());
 
+  // Launch screen: show for at least a moment, and until the library is ready (or the first sync has failed).
+  const [minShown, setMinShown] = useState(false);
+  const [gone, setGone] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setMinShown(true), 900); return () => clearTimeout(t); }, []);
+  const ready = minShown && (hasData || state === 'failed');
+  useEffect(() => {
+    if (!ready) return;
+    const t = setTimeout(() => setGone(true), 320); // matches the fade in styles.css
+    return () => clearTimeout(t);
+  }, [ready]);
+
   const select = (song: Song) => {
     setHistory(pushHistory(song.id));
     setCurrent(song);
@@ -24,6 +36,7 @@ export function App() {
 
   return (
     <>
+      {!gone && <Launch leaving={ready} />}
       {view === 'search' ? (
         <Search
           library={library}
