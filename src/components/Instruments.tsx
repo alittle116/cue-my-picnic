@@ -9,7 +9,7 @@ export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) 
   const lo = shown * (1 - PITCH_RANGE);
   const hi = shown * (1 + PITCH_RANGE);
   // Mini: 48px disc for the condensed header, same LED logic on a smaller ring.
-  // One beat in milliseconds. The step bars use this as their clock.
+  // One beat in milliseconds. The step lights use this as their clock.
   const beatVars = { '--beat': `${60000 / bpm}ms` } as React.CSSProperties;
   const c = mini ? 24 : 48;
   const r = mini ? 20 : 40;
@@ -29,14 +29,10 @@ export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) 
       </svg>
       <div className="dial-read">
         <b>{Math.round(shown)}</b>
-        {/* Bar counter: four level bars, one per beat, in place of the BPM label. Big dial only. */}
+        {/* Step sequencer: four step lights, one per beat, in place of the BPM label. Big dial only. */}
         {!mini && (
           <span className="steps" key={`steps-${bpm}`} style={beatVars} aria-hidden="true">
-            {[0, 1, 2, 3].map(k => (
-              <span className="bar" key={k} style={{ '--k': k } as React.CSSProperties}>
-                {[0, 1, 2, 3].map(j => <i key={j} className={`s${j}`} />)}
-              </span>
-            ))}
+            {[0, 1, 2, 3].map(k => <i key={k} style={{ '--k': k } as React.CSSProperties} />)}
           </span>
         )}
       </div>
