@@ -248,3 +248,16 @@ body:has(.search) { background: var(--bg-surface); }
 @media (prefers-reduced-motion: reduce) {
   .launch { transition: none; }
 }
+
+/* ---- Demo taps (?taps=1) ---- */
+.tap-ring {
+  position: fixed; z-index: 2147483647; width: 44px; height: 44px; margin: -22px 0 0 -22px; box-sizing: border-box;
+  border-radius: 50%; border: 2px solid #fff; background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.45);
+  pointer-events: none; touch-action: none; will-change: transform, opacity;
+  animation: tap-ring 400ms ease-out forwards;
+}
+@keyframes tap-ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .tap-ring { animation-name: tap-fade; }
+  @keyframes tap-fade { from { opacity: 1; } to { opacity: 0; } }
+}

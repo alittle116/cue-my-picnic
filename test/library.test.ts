@@ -75,3 +75,10 @@ test('real library export loads', { skip: !existsSync(exportPath) }, () => {
   for (const t of top) console.log(`  ${t.score.toFixed(0)}  ${t.song.title} - ${t.song.artist}  ${t.song.bpm}  ${t.keyRelation}  ${t.bpmDelta.toFixed(1)}%  ${t.song.genres[0]}`);
   assert.equal(top.length, 5);
 });
+
+import { demoTapsEnabled } from '../src/lib/demoTaps.ts';
+test('demo taps are off unless ?taps=1', () => {
+  assert.equal(demoTapsEnabled(''), false);
+  assert.equal(demoTapsEnabled('?taps=0'), false);
+  assert.equal(demoTapsEnabled('?x=1&taps=1'), true);
+});
