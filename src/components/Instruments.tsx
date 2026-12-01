@@ -9,10 +9,8 @@ export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) 
   const lo = shown * (1 - PITCH_RANGE);
   const hi = shown * (1 + PITCH_RANGE);
   // Mini: 48px disc for the condensed header, same LED logic on a smaller ring.
-  // One beat in milliseconds. Always on. The CSS animations use this as their clock.
+  // One beat in milliseconds. The step bars use this as their clock.
   const beatVars = { '--beat': `${60000 / bpm}ms` } as React.CSSProperties;
-  const idx = Math.min(24, Math.max(0, (shown - 60) / 5));
-  const angle = ((-225 + (idx / 24) * 270) * Math.PI) / 180;
   const c = mini ? 24 : 48;
   const r = mini ? 20 : 40;
   const size = mini ? 48 : 96;
@@ -28,22 +26,17 @@ export function BpmDial({ bpm, mini = false }: { bpm: number; mini?: boolean }) 
           const rad = mini ? (cls === 'led on' ? 2 : 1.3) : cls === 'led' ? 1.8 : 2.4;
           return <circle key={i} cx={x} cy={y} r={rad} className={cls} />;
         })}
-        {/* Beat flash: a glow that bursts on the tempo LED once per beat. Follows the LED while it glides. */}
-        <circle
-          key={`beat-${bpm}`}
-          className="beat"
-          cx={c + r * Math.cos(angle)}
-          cy={c + r * Math.sin(angle)}
-          r={mini ? 3.5 : 5}
-          style={beatVars}
-        />
       </svg>
       <div className="dial-read">
         <b>{Math.round(shown)}</b>
-        {/* Bar counter: four steps, one per beat, in place of the BPM label. Big dial only. */}
+        {/* Bar counter: four level bars, one per beat, in place of the BPM label. Big dial only. */}
         {!mini && (
           <span className="steps" key={`steps-${bpm}`} style={beatVars} aria-hidden="true">
-            {[0, 1, 2, 3].map(k => <i key={k} style={{ '--k': k } as React.CSSProperties} />)}
+            {[0, 1, 2, 3].map(k => (
+              <span className="bar" key={k} style={{ '--k': k } as React.CSSProperties}>
+                {[0, 1, 2, 3].map(j => <i key={j} className={`s${j}`} />)}
+              </span>
+            ))}
           </span>
         )}
       </div>
