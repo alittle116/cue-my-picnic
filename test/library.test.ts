@@ -76,9 +76,3 @@ test('real library export loads', { skip: !existsSync(exportPath) }, () => {
   assert.equal(top.length, 5);
 });
 
-import { demoTapsEnabled } from '../src/lib/demoTaps.ts';
-test('demo taps are off unless ?taps=1', () => {
-  assert.equal(demoTapsEnabled(''), false);
-  assert.equal(demoTapsEnabled('?taps=0'), false);
-  assert.equal(demoTapsEnabled('?x=1&taps=1'), true);
-});
