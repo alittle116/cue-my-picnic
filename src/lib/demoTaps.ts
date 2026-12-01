@@ -1,11 +1,7 @@
-// Demo mode: ?taps=1 shows a ring wherever the screen is touched. Off by default.
+// Shows a ring wherever the screen is touched (for screen recordings).
 // Plain DOM on purpose: rings live on <body>, above the app, and never take part in hit testing.
 export const TAP_RING = 44;
 export const TAP_MS = 400;
-
-export function demoTapsEnabled(search: string): boolean {
-  return new URLSearchParams(search).get('taps') === '1';
-}
 
 export function startDemoTaps(): () => void {
   const onDown = (e: PointerEvent) => {

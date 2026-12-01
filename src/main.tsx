@@ -1,10 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
-import { demoTapsEnabled, startDemoTaps } from './lib/demoTaps.ts';
+import { startDemoTaps } from './lib/demoTaps.ts';
 import './styles.css';
 
-if (demoTapsEnabled(window.location.search)) startDemoTaps();
+// Touch rings are always on for now (screen recording). Remove this line and src/lib/demoTaps.ts when done.
+startDemoTaps();
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 
