@@ -210,7 +210,7 @@ body:has(.search) { background: var(--bg-surface); }
 .fade { animation: fade-in var(--swap-ms) ease both; }
 @keyframes fade-in { from { opacity: 0; } }
 /* Cards stay where they are. Their grey crossfades and their text fades in. */
-.rows .row { transition: background-color var(--swap-ms) ease; }
+.rows .row { transition: background-color 80ms ease; }
 .new-led { transition: background-color var(--swap-ms) ease; }
 @media (prefers-reduced-motion: reduce) {
   .fade { animation: none; }
@@ -260,4 +260,55 @@ body:has(.search) { background: var(--bg-surface); }
 @media (prefers-reduced-motion: reduce) {
   .tap-ring { animation-name: tap-fade; }
   @keyframes tap-fade { from { opacity: 1; } to { opacity: 0; } }
+}
+
+/* ---- Hardware pass: physical keys, dial faces, one grooved list ---- */
+:root { --key-face: #f4f3ef; --key-face-pressed: #e6e4de; --key-lip: #9ea2aa; }
+
+/* Keys: warm off-white face, top highlight, deep lip, soft shadow. Pressing sinks the key and flattens the lip. */
+.key {
+  background: var(--key-face);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 0 var(--key-lip), 0 2px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 60ms ease, box-shadow 60ms ease, background-color 60ms ease;
+}
+.key.big { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -4px 0 var(--key-lip), 0 3px 3px rgba(0, 0, 0, 0.4); }
+.key:active:not(:disabled) {
+  transform: translateY(2px); background: var(--key-face-pressed);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3), inset 0 -1px 0 var(--key-lip);
+}
+/* Selected genre key sits flat, with no lip. */
+.key.pressed, .key.pressed:active { transform: none; background: var(--key-face); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 2px rgba(0, 0, 0, 0.25); }
+.launch-key { background: var(--key-face); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -8px 0 var(--key-lip), 0 3px 3px rgba(0, 0, 0, 0.4); }
+
+/* Dials: bigger, recessed face, gradient bezel. */
+.dial { width: 168px; height: 168px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5); }
+.dial svg { width: 168px; height: 168px; position: relative; }
+.dial-read b { font-size: 38px; line-height: 40px; }
+.dial::before, .ring::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 3px; pointer-events: none; z-index: 1;
+  background: linear-gradient(#5c6169, #1f2125);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.dial.mini { width: 48px; height: 48px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5); }
+.dial.mini svg { width: 48px; height: 48px; }
+.dial.mini::before { padding: 1.5px; }
+.ring { box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.5); }
+.ring::before { padding: 2.5px; }
+.face .tick { stroke: #5f6269; stroke-width: 0.7; stroke-linecap: round; }
+.face .tick.major { stroke: #9a9ea6; stroke-width: 1; }
+.face .window { fill: none; stroke: #3a3d42; stroke-width: 0.6; }
+.face .scale { fill: #a9adb5; fill-opacity: 0.85; font: 500 4.9px var(--sans); letter-spacing: 0.06em; text-anchor: middle; dominant-baseline: central; }
+.face .scale.small { font-size: 4px; }
+
+/* Follow-ups: every row the same color, one grooved module. The score ring is the only match signal. */
+.rows { gap: 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+.row {
+  background: #e9ebef; border-radius: 0; border-bottom: 1px solid #b4b8c0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.rows li:first-child .row { border-radius: var(--r-sm) var(--r-sm) 0 0; }
+.row:active { background: #dfe2e7; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.18); }
+@media (prefers-reduced-motion: reduce) {
+  .key { transition: none; }
 }
