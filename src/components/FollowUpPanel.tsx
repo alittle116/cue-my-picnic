@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatCamelot } from '../lib/camelot.ts';
-import { matchColor, signed } from '../lib/format.ts';
+import { signed } from '../lib/format.ts';
 import type { Song } from '../lib/library.ts';
 import { followUps, type Scored } from '../lib/score.ts';
 import { BpmDial, KeyWheel } from './Instruments.tsx';
@@ -12,7 +12,7 @@ function Row({ s, i, onPick }: { s: Scored; i: number; onPick: (song: Song) => v
   const extra = s.song.genres.length - 1;
   return (
     <li>
-      <button className="row" style={{ background: matchColor(s.score), '--i': i } as React.CSSProperties} onClick={() => onPick(s.song)}>
+      <button className="row" style={{ '--i': i } as React.CSSProperties} onClick={() => onPick(s.song)}>
         <i className={`new-led${s.song.isNew ? ' on' : ''}`} role="img" aria-label={s.song.isNew ? 'In the New tab' : 'Not in the New tab'} />
         <ScoreRing score={s.score} />
         <span className="row-main fade" key={`m${s.song.id}`}>
